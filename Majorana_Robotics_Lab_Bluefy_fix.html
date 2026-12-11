@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Majorana Robotics Lab</title>
+<meta name="claude:search" content="Telecomando web Bluetooth per robot didattici con scheda BQ Zum e modulo HM-10. Ha joypad a 8 direzioni, modalità Sumo con conto alla rovescia, segui-linea, labirinto e segui-mano. Tema scuro blu notte con accenti ciano e arancio.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0A1020;--panel:#121B30;--hi:#1A2742;--line:#263653;--cy:#00E5FF;--or:#FF8A1F;--red:#FF3B3B;--gr:#2EE59D;--tx:#E6EDF7;--mu:#8394B0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px 12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border:1.5px solid var(--cy);border-radius:10px;display:grid;place-items:center;font-size:22px}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mu);font-size:12px}
+.row{display:flex;gap:10px;margin-top:12px;align-items:center}
+.pill{flex:1;min-width:0;height:54px;background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.led{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.pill.on .led{background:var(--gr);box-shadow:0 0 10px var(--gr)}.pill.on #st{color:var(--gr)}
+.pill.busy .led{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+#st{font-weight:700;color:var(--red)}#nm{display:block;color:var(--mu);font-size:12px}
+#tx{margin-top:7px;color:var(--mu);font-size:11px;min-height:15px;overflow-wrap:anywhere}
+.stop{height:54px;padding:0 20px;background:var(--red);color:#fff;border-radius:14px;font-weight:900;font-size:16px;letter-spacing:1px}
+.chips{display:flex;gap:8px;margin-top:10px;align-items:center;color:var(--mu);font-size:13px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:6px 14px;color:var(--tx);font-weight:600}
+.chip.sel{border-color:var(--cy);color:var(--cy);background:#00e5ff1f}
+.chips .cerca{margin-left:auto;color:var(--cy)}
+main{flex:1;min-height:0;position:relative}
+.pg{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 18px;overflow:auto}
+.pg.act{display:flex}
+h2{margin:0;font-size:22px}.sub{color:var(--mu);font-size:13.5px;margin:4px 0 0}
+.pad{flex:1;display:grid;place-items:center;min-height:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,340px,52vh)}
+.j{aspect-ratio:1;background:var(--hi);border:1.5px solid #00e5ff5a;border-radius:20px;color:var(--cy);font-size:36px;display:grid;place-items:center;touch-action:none;transition:transform .08s}
+.j.p{background:var(--cy);color:var(--bg);box-shadow:0 0 24px #00e5ff88;transform:scale(.94)}
+.ctr{border:1.5px solid var(--line);border-radius:50%;aspect-ratio:1;color:var(--line);display:grid;place-items:center;font-size:30px}
+.hint{color:var(--mu);font-size:12.5px;text-align:center;margin:0}
+.warn{margin-top:12px;padding:10px 12px;border:1px solid #ff8a1f78;background:#ff8a1f1e;color:var(--or);border-radius:12px}
+.ring{position:relative;width:240px;height:240px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--or);stroke-linecap:round;stroke-dasharray:628.3;stroke-dashoffset:628.3}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mu)}
+.mid b{font-size:92px;line-height:1;color:var(--or);font-variant-numeric:tabular-nums}
+.mid span{font-size:22px;font-weight:700}
+.big{width:100%;height:62px;border-radius:16px;font-weight:800;font-size:16px;margin-top:10px}
+.go{background:var(--or);color:var(--bg)}.go:disabled{background:var(--hi);color:var(--mu)}
+.no{border:1.5px solid var(--red);color:var(--red)}
+.card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card i{font-style:normal;width:54px;height:54px;border-radius:14px;background:var(--hi);display:grid;place-items:center;font-size:28px;flex:none}
+.card b{font-size:18px;display:block}.card small{color:var(--mu);font-size:13.5px}
+.card.on{border:2px solid var(--cy);background:#00e5ff1c;box-shadow:0 0 22px #00e5ff44}.card.on i{background:var(--cy)}
+.card em{display:none;color:var(--cy);font-style:normal;font-weight:700;font-size:13px}.card.on em{display:block}
+nav{display:flex;background:var(--panel);border-top:1px solid var(--line)}
+nav button{flex:1;padding:10px 0;color:var(--mu);font-size:12px}nav button span{display:block;font-size:22px}
+nav button.act{color:var(--cy)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🤖</div><div><b>Majorana Robotics Lab – Elettronica</b><small>I.I.S. E. Majorana - Cesano Maderno</small></div></div>
+  <div class="row">
+    <div class="pill" id="pill"><span class="led"></span><div><span id="st">Disconnesso</span><span id="nm">Scegli Sumo_1, Sumo_2 o cerca</span></div></div>
+    <button class="stop" id="stop">■ STOP</button>
+  </div>
+  <div class="chips">Robot <button class="chip" data-n="Sumo_1">Sumo_1</button><button class="chip" data-n="Sumo_2">Sumo_2</button><button class="cerca" id="cerca">Cerca</button></div>
+  <div id="tx">TX: in attesa</div>
+</header>
+<main>
+  <section class="pg act" id="p0">
+    <h2>Calcio</h2><p class="sub">Tieni premuto per muovere. Rilasciando il robot si ferma.</p>
+    <div class="warn" id="warn">Collega un robot per usare il joypad.</div>
+    <div class="pad"><div class="grid" id="grid"></div></div>
+    <p class="hint">Frecce: avanti e indietro. Archi: ruota sul posto. Diagonali: curve.</p>
+  </section>
+  <section class="pg" id="p1">
+    <h2>Sumo</h2><p class="sub">Il robot aspetta 5 secondi, poi combatte da solo.</p>
+    <div class="pad"><div class="ring"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="100"/><circle class="fg" id="fg" cx="110" cy="110" r="100"/></svg><div class="mid" id="mid"><span>Pronto</span></div></div></div>
+    <button class="big go" id="avvia">▶ AVVIA SUMO (Countdown 5s)</button>
+    <button class="big no" id="annulla">STOP / ANNULLA</button>
+  </section>
+  <section class="pg" id="p2">
+    <h2>Modalità autonome</h2><p class="sub">Tocca una missione per avviarla.</p>
+    <button class="card" data-c="2"><i>〰️</i><div><b>Segui-linea</b><small>Segue una linea nera sul pavimento con i 3 sensori a infrarossi.</small><em>In esecuzione</em></div></button>
+    <button class="card" data-c="3"><i>🧭</i><div><b>Labirinto</b><small>Esce da un labirinto tenendo il muro a sinistra, con gli ultrasuoni.</small><em>In esecuzione</em></div></button>
+    <button class="card" data-c="4"><i>✋</i><div><b>Segui-mano</b><small>Mantiene la distanza da una mano o da un oggetto davanti al robot.</small><em>In esecuzione</em></div></button>
+    <div style="flex:1"></div>
+    <button class="big go" id="interrompi">INTERROMPI MISSIONE</button>
+  </section>
+</main>
+<nav><button class="act" data-t="0"><span>⚽</span>Calcio</button><button data-t="1"><span>🥊</span>Sumo</button><button data-t="2"><span>🤖</span>Autonome</button></nav>
+<div id="toast"></div>
+<script>
+// CORREZIONE 1: UUID completi (Bluefy non accetta i numeri corti 0xFFE0 / 0xFFE1)
+const SERV = "0000ffe0-0000-1000-8000-00805f9b34fb", CHR = "0000ffe1-0000-1000-8000-00805f9b34fb";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let dev = null, ch = null, q = Promise.resolve(), modo = "0", tab = 0, t0 = null, tmr = null;
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4000); }
+function stato(s, nome) {
+  $("#pill").className = "pill " + s;
+  $("#st").textContent = s === "on" ? "Connesso" : s === "busy" ? "Connessione in corso…" : "Disconnesso";
+  $("#nm").textContent = s === "on" ? nome : s === "busy" ? "Scegli il robot nell’elenco" : "Scegli Sumo_1, Sumo_2 o cerca";
+  $("#warn").style.display = s === "on" ? "none" : "block";
+  $$(".chip").forEach(c => c.classList.toggle("sel", s === "on" && c.dataset.n === nome));
+}
+
+// Invia un solo carattere. Su iPhone/Bluefy preferisce la scrittura
+// CON risposta quando la caratteristica la supporta: evita di saturare
+// la coda BLE e permette di intercettare gli errori di trasmissione.
+function scrivi(c) {
+  if (!ch) return false;
+  const target = ch;
+  const b = new TextEncoder().encode(c);
+
+  q = q.then(async () => {
+    if (target !== ch) return; // ignora scritture rimaste in coda dopo la disconnessione
+
+    const p = target.properties || {};
+    if (p.write && typeof target.writeValueWithResponse === "function") {
+      await target.writeValueWithResponse(b);
+    } else if (p.write && typeof target.writeValue === "function") {
+      await target.writeValue(b); // fallback per implementazioni Web Bluetooth meno recenti
+    } else if (p.writeWithoutResponse && typeof target.writeValueWithoutResponse === "function") {
+      await target.writeValueWithoutResponse(b);
+    } else if (typeof target.writeValue === "function") {
+      await target.writeValue(b);
+    } else {
+      throw new Error("La caratteristica BLE non espone una funzione di scrittura.");
+    }
+
+    const tx = $("#tx");
+    if (tx) tx.textContent = "TX OK: " + c + "  ·  " + new Date().toLocaleTimeString();
+  }).catch(err => {
+    const tx = $("#tx");
+    if (tx) tx.textContent = "ERRORE TX: " + (err && (err.message || err.name) || "scrittura BLE");
+    toast("Invio Bluetooth non riuscito: " + (err && (err.message || err.name) || "errore sconosciuto"));
+  });
+
+  segna(c);
+  return true;
+}
+function segna(c) {
+  if (c === "M") { modo = "0"; fermaConto(); }
+  else if ("01234".includes(c)) { modo = c; if (c === "1") avviaConto(); else fermaConto(); }
+  $$(".card").forEach(k => k.classList.toggle("on", !!ch && k.dataset.c === modo));
+}
+function ferma() { scrivi("M"); setTimeout(() => scrivi("M"), 80); }   // due volte: un pacchetto potrebbe perdersi
+
+async function connetti(nome) {
+  if (!navigator.bluetooth) { toast("Questo browser non supporta il Bluetooth. Su iPhone usa Bluefy, su Android Chrome."); return; }
+  try {
+    stato("busy");
+    dev = await navigator.bluetooth.requestDevice(nome ? { filters: [{ name: nome }], optionalServices: [SERV] } : { acceptAllDevices: true, optionalServices: [SERV] });
+    const n = dev.name || "HM-10";
+    dev.addEventListener("gattserverdisconnected", () => { ch = null; fermaConto(); modo = "0"; stato("off"); toast("Connessione persa con " + n + "."); });
+    const srv = await dev.gatt.connect();
+    ch = await (await srv.getPrimaryService(SERV)).getCharacteristic(CHR);
+    const pr = ch.properties || {};
+    $("#tx").textContent = "BLE pronto · write: " + !!pr.write + " · writeWithoutResponse: " + !!pr.writeWithoutResponse;
+    stato("on", n); modo = "0"; if (tab === 0) scrivi("0");
+  } catch (e) {
+    ch = null; stato("off");
+    // CORREZIONE 2: mostra sempre un testo, anche se e.message è vuoto
+    toast(e.name === "NotFoundError" ? "Nessun robot scelto." : "Connessione non riuscita: " + (e.message || e.name || String(e)));
+  }
+}
+async function scollega() { if (dev && dev.gatt.connected) dev.gatt.disconnect(); }
+
+// Joypad: alla pressione invia il comando (ripetuto ogni 200 ms).
+// Al rilascio invia M. Non usa setPointerCapture(), che su alcune
+// versioni di WebView iOS può interrompere l'handler prima dell'invio.
+const tasti = [["A","↖"],["U","↑"],["F","↗"],["L","↺"],["","◎"],["R","↻"],["C","↙"],["D","↓"],["E","↘"]];
+tasti.forEach(([c, s]) => {
+  const e = document.createElement("button");
+  if (!c) { e.className = "ctr"; e.textContent = s; $("#grid").append(e); return; }
+  e.className = "j"; e.textContent = s;
+  let rip = null, pointerId = null;
+
+  const giu = ev => {
+    ev.preventDefault();
+    if (!ch || rip) return;
+    pointerId = (ev.pointerId !== undefined) ? ev.pointerId : null;
+    e.classList.add("p");
+    if (navigator.vibrate) navigator.vibrate(10);
+    scrivi(c);
+    rip = setInterval(() => scrivi(c), 200);
+  };
+
+  const su = ev => {
+    if (!rip) return;
+    if (ev && pointerId !== null && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+    clearInterval(rip);
+    rip = null;
+    pointerId = null;
+    e.classList.remove("p");
+    ferma();
+  };
+
+  e.addEventListener("pointerdown", giu);
+  document.addEventListener("pointerup", su);
+  document.addEventListener("pointercancel", su);
+  e.addEventListener("contextmenu", ev => ev.preventDefault());
+  $("#grid").append(e);
+});
+
+// Sumo: conto alla rovescia di 5 secondi sincronizzato con l’invio di '1'
+function avviaConto() { t0 = Date.now(); clearInterval(tmr); tmr = setInterval(disegna, 80); disegna(); }
+function fermaConto() { clearInterval(tmr); tmr = null; t0 = null; disegna(); }
+function disegna() {
+  const fg = $("#fg"), mid = $("#mid"), go = $("#avvia");
+  if (t0 === null) { fg.style.strokeDashoffset = 628.3; mid.innerHTML = "<span>Pronto</span>"; go.disabled = false; return; }
+  const s = (Date.now() - t0) / 1000; go.disabled = true;
+  if (s < 5) { fg.style.stroke = "var(--or)"; fg.style.strokeDashoffset = 628.3 * (s / 5); mid.innerHTML = "<b>" + Math.ceil(5 - s) + "</b><span style='font-size:14px'>Partenza tra</span>"; }
+  else { fg.style.stroke = "var(--gr)"; fg.style.strokeDashoffset = 0; mid.innerHTML = "<span style='color:var(--gr)'>⚡ In gara</span>"; clearInterval(tmr); }
+}
+
+// Eventi dell’interfaccia
+$$(".chip").forEach(c => c.onclick = () => (ch && c.classList.contains("sel")) ? scollega() : connetti(c.dataset.n));
+$("#cerca").onclick = () => connetti();
+$("#stop").onclick = () => { navigator.vibrate && navigator.vibrate(60); ferma(); };
+$("#annulla").onclick = $("#interrompi").onclick = ferma;
+$("#avvia").onclick = () => ch ? scrivi("1") : toast("Collega prima un robot.");
+$$(".card").forEach(k => k.onclick = () => ch ? scrivi(k.dataset.c) : toast("Collega prima un robot."));
+$$("nav button").forEach(b => b.onclick = () => {
+  tab = +b.dataset.t;
+  $$("nav button").forEach(x => x.classList.toggle("act", x === b));
+  $$(".pg").forEach((p, i) => p.classList.toggle("act", i === tab));
+  if (tab === 0) scrivi("0");                       // la scheda Calcio attiva la modalità manuale
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && ch) ferma(); });  // sicurezza
+stato("off");
+</script>
+</body>
+</html>
